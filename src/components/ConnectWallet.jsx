@@ -1,5 +1,4 @@
 import { useNavigate } from 'react-router-dom';
-import { ethers } from "ethers";
 import { useAuth } from '../hooks/useAuth';
 
 const walletIcon = (
@@ -18,24 +17,47 @@ const walletIcon = (
   </svg>
 );
 
-const ConnectWallet = ({ buttonStyle = "px-5 py-2" }) => {
+const ConnectWallet = ({ buttonStyle = 'px-5 py-2' }) => {
   const navigate = useNavigate();
+  const { isConnected, isOwner, account, loading, connectWallet, disconnectWallet, formatAddress } = useAuth();
 
-  const handleRedirect = () => {
-    navigate('/dashboard');
-  };
+  const baseClasses = `flex items-center gap-2 ${buttonStyle} rounded-full font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-magenta/40 hover:scale-105`;
+
+  if (isConnected) {
+    return (
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          className={`${baseClasses} bg-brand-paper-2 text-brand-ink border border-brand-ink/10 hover:shadow-md`}
+          style={{ minWidth: 120 }}
+          onClick={() => navigate(isOwner ? '/dashboard' : '/client-dashboard')}
+          title="Ir para o seu painel"
+        >
+          {walletIcon}
+          <span>{formatAddress(account)}</span>
+        </button>
+        <button
+          type="button"
+          onClick={disconnectWallet}
+          className="text-xs text-brand-ink/60 hover:text-brand-ink underline"
+        >
+          Sair
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <div>
-      <button
-        className={`flex items-center gap-2 ${buttonStyle} rounded-full font-semibold shadow-lg transition-all duration-200 border-2 border-primary focus:outline-none focus:ring-2 focus:ring-primary/50 bg-[#F9C448] text-white hover:scale-105 hover:shadow-xl`}
-        onClick={handleRedirect}
-        style={{ minWidth: 120 }}
-      >
-        {walletIcon}
-        <span>Conectar</span>
-      </button>
-    </div>
+    <button
+      type="button"
+      className={`${baseClasses} bg-gradient-to-r from-brand-magenta to-brand-magenta-dark text-white shadow-lg hover:shadow-xl`}
+      onClick={connectWallet}
+      disabled={loading}
+      style={{ minWidth: 120 }}
+    >
+      {walletIcon}
+      <span>{loading ? 'Conectando...' : 'Conectar'}</span>
+    </button>
   );
 };
 

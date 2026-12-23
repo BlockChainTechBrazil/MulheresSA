@@ -1,5 +1,5 @@
 {
-  "name": "landing-page",
+  "name": "b2black",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -7,11 +7,14 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "contracts:compile": "hardhat compile --config hardhat.config.cjs",
+    "contracts:test": "hardhat test --config hardhat.config.cjs",
+    "contracts:deploy:sepolia": "hardhat run contracts/scripts/deploy.cjs --network sepolia --config hardhat.config.cjs",
+    "contracts:verify:sepolia": "hardhat verify --network sepolia --config hardhat.config.cjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.13",
-    "ether.js": "^1.0.0",
     "ethers": "^6.15.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
@@ -21,13 +24,17 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.33.0",
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "@openzeppelin/contracts": "^5.6.1",
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.7",
     "@vitejs/plugin-react": "^5.0.0",
+    "dotenv": "^17.4.2",
     "eslint": "^9.33.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^16.3.0",
+    "hardhat": "^2.29.0",
     "vite": "^7.1.2"
   }
 }

@@ -1,59 +1,41 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import LogoOriginal from "/logo-original.png";
-import { useAuth } from '../hooks/useAuth';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { BiHomeAlt, BiBookmark, BiHeart, BiPlus } from "react-icons/bi";
+import ConnectWallet from './ConnectWallet';
 
 const Navbar = () => {
-  const { isConnected, walletAddress, logout } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navigate = useNavigate();
-
-  const handleSignOut = () => {
-    logout();
-    setIsMenuOpen(false); // Fechar menu ao fazer logout
-  };
+  const location = useLocation();
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
   };
 
   return (
-    <nav className="bg-blue-800 text-white">
+    <nav className="bg-white/95 backdrop-blur border-b border-brand-ink/10 sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center hover:opacity-80 transition-opacity">
-            <div className="bg-white p-1 rounded flex-shrink-0">
-              <img src={LogoOriginal} alt="Logo" className="h-8 w-auto" />
-            </div>
-            <div className="ml-3 hidden sm:block">
-              <span className="text-xl font-bold">Crowdfunding Blockchain</span>
-            </div>
-            <div className="ml-3 sm:hidden">
-              <span className="text-xl font-bold">Crowdfunding Blockchain</span>
-            </div>
+          <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+            <span className="font-display font-extrabold text-xl tracking-tight text-brand-ink">
+              B2<span className="text-brand-magenta">BLACK</span>
+            </span>
           </Link>
 
           {/* Desktop Menu */}
           <div className="hidden md:flex items-center gap-4">
-            <Link
-              to="/login"
-              className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded text-sm transition-colors font-semibold"
-            >
-              Entrar
-            </Link>
+            <ConnectWallet buttonStyle="px-4 py-2 text-sm" />
           </div>
 
           {/* Mobile menu button */}
           <div className="md:hidden">
             <button
               onClick={toggleMenu}
-              className="inline-flex items-center justify-center p-2 rounded-md text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-white"
+              className="inline-flex items-center justify-center p-2 rounded-md text-brand-ink hover:bg-brand-paper-2 focus:outline-none focus:ring-2 focus:ring-brand-magenta"
               aria-expanded="false"
             >
               <span className="sr-only">Abrir menu principal</span>
-              {/* Hamburger icon */}
               {!isMenuOpen ? (
                 <svg className="block h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
@@ -71,44 +53,37 @@ const Navbar = () => {
       {/* Mobile Menu */}
       {isMenuOpen && (
         <div className="md:hidden">
-          <div className="px-2 pt-2 pb-3 space-y-1 bg-blue-900">
-            <Link
-              to="/login"
-              onClick={() => setIsMenuOpen(false)}
-              className="block px-3 py-2 rounded-md text-base font-medium text-white bg-purple-600 hover:bg-purple-700 transition-colors text-center"
-            >
-              Entrar
-            </Link>
+          <div className="px-2 pt-2 pb-3 bg-brand-paper-2 flex justify-center">
+            <ConnectWallet buttonStyle="px-4 py-2 text-sm" />
           </div>
         </div>
       )}
 
       {/* Navbar Mobile com Ícones - Visível apenas nas telas de Dashboard */}
-      {(window.location.pathname === '/dashboard' || window.location.pathname === '/client-dashboard') && (
-        <nav className="fixed bottom-0 left-0 w-full bg-gray-800 shadow-lg border-t border-gray-700 md:hidden">
+      {(location.pathname === '/dashboard' || location.pathname === '/client-dashboard') && (
+        <nav className="fixed bottom-0 left-0 w-full bg-brand-ink shadow-lg border-t border-white/10 md:hidden">
           <div className="flex justify-around items-center py-2">
-            {/* Home */}
             <button
               onClick={() => navigate('/')}
-              className="flex flex-col items-center text-gray-300 hover:text-white"
+              className="flex flex-col items-center text-white/70 hover:text-white"
             >
               <BiHomeAlt size={24} />
               <span className="text-xs">Home</span>
             </button>
-            {/* Adicionar Projeto - apenas para dashboard admin */}
-            {window.location.pathname === '/dashboard' && (
-              <button className="flex flex-col items-center text-gray-300 hover:text-white">
+            {location.pathname === '/dashboard' && (
+              <button
+                onClick={() => navigate('/dashboard?new=1')}
+                className="flex flex-col items-center text-white/70 hover:text-white"
+              >
                 <BiPlus size={24} />
                 <span className="text-xs">Adicionar</span>
               </button>
             )}
-            {/* Doar */}
-            <button className="flex flex-col items-center text-gray-300 hover:text-white">
+            <button className="flex flex-col items-center text-white/70 hover:text-white">
               <BiHeart size={24} />
-              <span className="text-xs">Doar</span>
+              <span className="text-xs">Apoiar</span>
             </button>
-            {/* Favoritos */}
-            <button className="flex flex-col items-center text-gray-300 hover:text-white">
+            <button className="flex flex-col items-center text-white/70 hover:text-white">
               <BiBookmark size={24} />
               <span className="text-xs">Favoritos</span>
             </button>

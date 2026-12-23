@@ -1,242 +1,108 @@
-# 🌸 Mulheres SA - Contratos Inteligentes
+# 🖤 B2Black — Contratos Inteligentes
 
 ## Visão Geral
 
-A plataforma **Mulheres SA** é um ecossistema blockchain desenvolvido para apoiar projetos que promovem a causa das mulheres. Utilizando tecnologia blockchain e tokenização, a plataforma oferece transparência total, rastreabilidade de doações e recompensas através de FanTokens NFT.
+A plataforma **B2Black** conecta investidoras a negócios liderados por mulheres (o
+pitch fala em foco em negócios com no mínimo 80% de liderança feminina), usando
+blockchain para dar rastreabilidade aos aportes e recompensar quem apoia com o fan
+token **MUSA**. Este documento descreve **o que realmente existe e está testado no
+repositório** — não uma arquitetura aspiracional.
 
-## 📋 Estratégia do Projeto
+## 🏗️ Contratos existentes
 
-Baseado na estratégia do **FanToken MSA**, a plataforma combina:
-- **Tokenização de impacto social** através de NFTs de recompensa
-- **Transparência total** de doações e uso de recursos
-- **Gamificação** para incentivar doações recorrentes
-- **Apoio direto** a organizações verificadas que trabalham com causas femininas
+### 1. `contracts/B2Black.sol` — Contrato principal
 
-## 🏗️ Arquitetura dos Contratos
+ERC721 "B2Black NFT" (símbolo `B2B`; cada aporte gera um NFT de comprovante) +
+`Ownable` + `ReentrancyGuard` + `Pausable`.
 
-### 1. **MulheresSA.sol** - Contrato Principal
-O contrato principal que gerencia toda a plataforma:
-
-**Funcionalidades principais:**
-- ✅ Registro e verificação de organizações
-- ✅ Criação e aprovação de projetos
-- ✅ Sistema de doações com taxas transparentes (2.5%)
-- ✅ Distribuição automática de FanTokens
-- ✅ Controles de segurança (pausas, reentrancy protection)
-
-**Estruturas importantes:**
-- `Organization`: Dados das organizações (CNPJ, certificações, histórico)
-- `Project`: Informações completas dos projetos
-- `Donation`: Registro detalhado de cada doação
-
-### 2. **FanTokenMSA.sol** - Token de Recompensa (NFT)
-NFT gamificado com sistema de níveis baseado em doações:
-
-**Níveis de FanToken:**
-- 🥉 **Bronze**: 1+ doações
-- 🥈 **Silver**: 5+ doações  
-- 🥇 **Gold**: 10+ doações
-- 💎 **Diamond**: 25+ doações
+**Categorias de projeto** (`enum Category`): Saúde, Economia Criativa, Tecnologia,
+Sustentabilidade, Educação, Comunidade — mesmo portfólio do pitch deck.
 
 **Funcionalidades:**
-- ✅ Mint automático para doadores
-- ✅ Upgrade automático de nível
-- ✅ Metadados únicos por nível
-- ✅ Rastreamento completo de histórico
+- `createProject(...)`: qualquer carteira pode cadastrar um projeto (nome, descrição,
+  categoria, meta e prazo). Sem fluxo de aprovação/verificação de organização nesta
+  versão.
+- `donate(id)`: recebe ETH, retém uma taxa de plataforma (`feeBps`, padrão 10%, teto
+  de 20%) que vai direto para o `treasury`, credita o restante no saldo sacável do
+  projeto, emite um NFT de comprovante para quem apoiou e minta tokens MUSA
+  proporcionais ao valor bruto aportado.
+- `withdraw(id, amount)`: só quem criou o projeto pode sacar, e só até o saldo líquido
+  disponível (sem a taxa). Liberação livre a qualquer momento — **não** há modelo de
+  meta mínima nem liberação por marcos nesta versão (o pitch descreve uma "Liberação
+  Condicionada" por prova de progresso; isso é visão de produto, ainda não
+  implementada em contrato).
+- `vote(id)`: quem tem saldo mínimo de MUSA (`minVoteBalance`, padrão 50) pode votar
+  uma vez por projeto — é o começo da "Governança MUSA" do pitch.
+- `setProjectActive(id, bool)`, `pause()`/`unpause()`, `setFeeBps`, `setTreasury`,
+  `setMinDonation`, `setTokensDivisor`, `setMinVoteBalance`: funções administrativas,
+  restritas ao `owner()` do contrato (é essa carteira que a interface trata como
+  "administradora" da plataforma).
 
-### 3. **WomenProject.sol** - Contrato Individual de Projeto
-Cada projeto tem seu próprio contrato para máxima transparência:
+### 2. `contracts/MusaToken.sol` — Fan token MUSA
 
-**Funcionalidades:**
-- ✅ Gestão independente de fundos
-- ✅ Sistema de milestones com evidências
-- ✅ Relatórios de progresso com mídias
-- ✅ Saques com comprovantes obrigatórios
-- ✅ Reembolso automático se meta não for atingida
+ERC20 simples, **0 casas decimais** (o saldo é sempre um número inteiro, como no
+pitch: "quanto mais você investe em mulheres, mais MUSA acumula"). Só o `minter` (o
+endereço do `B2Black`, configurado no deploy) pode mintar.
 
-### 4. **DeployManager.sol** - Facilitador de Deploy
-Contrato utilitário para deploy simplificado:
-- ✅ Deploy coordenado de todos os contratos
-- ✅ Configuração automática de permissões
-- ✅ Transferência de ownership facilitada
+Os selos de gamificação (Aliado Iniciante, Guardião da Mudança, Articulador de
+Impacto, Líder de Impacto) são **calculados no frontend a partir do saldo**
+(`src/abis/index.js`, `tierFromBalance`) — não existe mint de "selo"/NFT de
+reconhecimento on-chain ainda, é só uma leitura de faixa.
 
-## 🚀 Como Usar no Remix
+## 🚫 O que ainda não existe (próxima fase)
 
-### Passo 1: Preparação
-1. Abra o [Remix IDE](https://remix.ethereum.org)
-2. Crie uma nova workspace
-3. Instale as dependências do OpenZeppelin
+O pitch descreve uma visão mais ampla — governança plena, NFTs "Phygital",
+liberação condicionada por marcos, expansão internacional — que **não foi
+construída** ainda, por decisão de escopo desta primeira versão:
 
-### Passo 2: Deploy dos Contratos
-1. **Copie os contratos** para o Remix
-2. **Compile** todos os contratos (Solidity 0.8.20+)
-3. **Deploy do DeployManager** primeiro:
-   ```solidity
-   // No constructor do DeployManager não precisa de parâmetros
-   ```
-4. **Obtenha os endereços** dos contratos deployados:
-   ```solidity
-   deployManager.getContracts() // retorna (fanToken, platform)
-   ```
+- Registro/verificação de organizações antes de criar projeto (o pitch fala em
+  filtrar negócios com "mínimo 80% de liderança feminina" — hoje isso é curadoria
+  manual, não regra de contrato).
+- Meta mínima obrigatória com reembolso automático se não for atingida.
+- Liberação de fundos por marcos ("Prova de Progresso" → "Liberação Condicionada").
+- NFTs de reconhecimento/"medalhas de honra" e integrações Phygital (ingressos,
+  eventos) descritas na seção de gamificação do pitch.
+- Auditoria de segurança externa (marcada no pitch como objetivo crítico do Beta
+  Q1 2026, antes da abertura ao público amplo).
+- Contratos upgradeable (proxy) e deploy coordenado automatizado.
 
-### Passo 3: Configuração Inicial
-1. **Registre organizações**:
-   ```solidity
-   mulheresSA.registerOrganization(
-       "ONG Mulheres Tech",
-       "12345678000123", // CNPJ
-       "contato@mulherestech.org",
-       ["ipfs://certificacao1", "ipfs://certificacao2"]
-   )
-   ```
+## 🚀 Como compilar, testar e publicar (Hardhat)
 
-2. **Verifique organizações** (apenas owner):
-   ```solidity
-   mulheresSA.verifyOrganization(enderecoOrganizacao)
-   ```
+```bash
+npm run contracts:compile        # compila os contratos
+npm run contracts:test           # roda a suíte de testes (contracts/test)
+npm run contracts:deploy:sepolia # publica MusaToken + B2Black na Sepolia
+npm run contracts:verify:sepolia -- <endereco> <args...>  # verifica no Etherscan
+```
 
-3. **Crie projetos** (organizações verificadas):
-   ```solidity
-   mulheresSA.createProject(
-       "Bootcamp de Programação para Mulheres",
-       "Capacitação em tecnologia para 100 mulheres em situação de vulnerabilidade",
-       "educacao",
-       1000000000000000000, // 1 ETH target
-       90, // 90 dias
-       ["ipfs://proposta", "ipfs://orcamento"],
-       "São Paulo, SP",
-       100 // beneficiárias
-   )
-   ```
+O deploy (`contracts/scripts/deploy.cjs`) publica o `MusaToken`, depois o `B2Black`
+(recebendo o endereço do MusaToken e do treasury), configura o `B2Black` como
+`minter` do MusaToken, e imprime os endereços prontos para colar no `.env` do
+frontend (`VITE_B2BLACK_ADDRESS`, `VITE_MUSA_TOKEN_ADDRESS`).
 
-4. **Aprove projetos** (apenas owner):
-   ```solidity
-   mulheresSA.approveProject(1) // ID do projeto
-   ```
+Credenciais de deploy (RPC, chave privada, API key do Etherscan) ficam só no `.env`
+local — nunca commitadas. Veja `.env.example`. Use sempre uma carteira nova, sem
+fundos reais, para testnet.
 
-## 💝 Fluxo de Doações
+## 🔒 Segurança já implementada
 
-### Para Doadores:
-1. **Visualize projetos ativos**
-2. **Faça sua doação**:
-   ```solidity
-   mulheresSA.donateToProject{value: 0.1 ether}(
-       1, // ID do projeto
-       "Apoio à causa! 💪"
-   )
-   ```
-3. **Receba FanToken automaticamente**
-4. **Acompanhe o progresso do projeto**
+- `ReentrancyGuard` em `donate`/`withdraw`.
+- `Pausable`: `pause()`/`unpause()` bloqueiam `createProject`/`donate` em emergência.
+- Taxa de plataforma com teto (`MAX_FEE_BPS = 2000`, 20%) para o `owner` não poder
+  configurar uma taxa abusiva.
+- Contagem de "primeira doação" via `mapping` (O(1)), evita que projetos muito
+  populares travem por gas.
+- Limite de tamanho em nome/descrição do projeto (`MAX_TEXT_LENGTH = 200`).
+- 22 testes automatizados cobrindo criação de projeto, doação (taxa, NFT, MUSA,
+  contagem de doadores), saque, pausa, votação e controles administrativos
+  (`contracts/test/`).
 
-### Para Organizações:
-1. **Retire fundos do projeto**:
-   ```solidity
-   mulheresSA.withdrawProjectFunds(1) // ID do projeto
-   ```
-2. **Adicione milestones**:
-   ```solidity
-   womenProject.addMilestone(
-       "Conclusão do módulo 1",
-       250000000000000000 // 0.25 ETH
-   )
-   ```
-3. **Publique relatórios de progresso**:
-   ```solidity
-   womenProject.addProgressReport(
-       "Primeira semana completa!",
-       "25 alunas concluíram o módulo básico",
-       ["ipfs://foto1", "ipfs://video1"],
-       25, // beneficiárias impactadas
-       "100% de aprovação no módulo"
-   )
-   ```
+### Ainda não coberto (fora do escopo desta versão)
 
-## 🔒 Recursos de Segurança
-
-### Implementados:
-- ✅ **ReentrancyGuard**: Proteção contra ataques de reentrância
-- ✅ **Pausable**: Pausa emergencial de contratos
-- ✅ **AccessControl**: Controle granular de permissões
-- ✅ **Ownable**: Proteção de funções administrativas
-- ✅ **Checks-Effects-Interactions**: Padrão de segurança
-
-### Validações:
-- ✅ Doação mínima: 0.001 ETH
-- ✅ Limite de projetos por organização: 10
-- ✅ Verificação de organizações obrigatória
-- ✅ Aprovação manual de projetos
-- ✅ Taxa fixa e transparente: 2.5%
-
-## 📊 Transparência e Auditoria
-
-### Dados Públicos:
-- 📈 Total de doações por projeto
-- 👥 Número de doadores únicos
-- 💰 Valores arrecadados e distribuídos
-- 🏆 Estatísticas de FanTokens por nível
-- 📋 Histórico completo de transações
-
-### Relatórios Automáticos:
-- 📊 Progresso de cada projeto
-- 🧾 Comprovantes de gastos
-- 🎯 Status de milestones
-- 👥 Impacto real em beneficiárias
-
-## 🌟 Benefícios da Plataforma
-
-### Para Doadores:
-- 🎁 **FanTokens NFT** como recompensa
-- 📊 **Transparência total** do uso das doações
-- 🎮 **Gamificação** com sistema de níveis
-- 📱 **Acompanhamento** em tempo real
-
-### Para Organizações:
-- 💰 **Arrecadação facilitada** e segura
-- 🔍 **Credibilidade** através da verificação
-- 📈 **Relatórios automatizados**
-- 🌐 **Alcance global** via blockchain
-
-### Para Beneficiárias:
-- 🎯 **Projetos focados** em suas necessidades
-- 📊 **Transparência** na aplicação de recursos
-- 🔄 **Continuidade** de projetos bem-sucedidos
-- 💪 **Empoderamento** através da tecnologia
-
-## 📝 Exemplos de Categorias de Projetos
-
-- 🎓 **Educação**: Bootcamps, cursos, bolsas de estudo
-- 💼 **Empreendedorismo**: Microcrédito, mentorias, incubação
-- 🏥 **Saúde**: Prevenção, campanhas, atendimento especializado
-- 💻 **Tecnologia**: Inclusão digital, desenvolvimento de apps
-- ⚖️ **Direitos**: Assistência jurídica, campanhas de conscientização
-- 🏠 **Habitação**: Moradias seguras, reformas, construção
-
-## 🔧 Manutenção e Upgrades
-
-### Funções Administrativas:
-- ⏸️ **Pausar/Despausar** contratos
-- ✅ **Verificar** organizações
-- 👍 **Aprovar** projetos
-- 💰 **Sacar** taxas da plataforma
-- 🔄 **Atualizar** metadados de NFTs
-
-### Monitoramento:
-- 📊 Dashboard de métricas em tempo real
-- 🚨 Alertas para situações suspeitas
-- 📈 Relatórios periódicos de impacto
-- 🔍 Auditoria contínua de transações
-
----
-
-## 💡 Próximos Passos
-
-1. **Deploy em testnet** para testes
-2. **Desenvolvimento do frontend** React
-3. **Integração com IPFS** para documentos
-4. **Criação de dashboards** de métricas
-5. **Programa piloto** com organizações parceiras
-6. **Auditoria de segurança** profissional
-
----
-
-*Desenvolvido com 💜 para empoderar mulheres através da tecnologia blockchain*
+- Auditoria de segurança externa/profissional (o pitch já marca isso como
+  pré-requisito antes do lançamento ao público amplo — vale priorizar antes de
+  qualquer valor real entrar no contrato).
+- Verificação de organizações/negócios antes da criação de projetos (spam é
+  possível).
+- Qualquer proteção de meta mínima/reembolso — o saque é livre por decisão de
+  produto desta fase.

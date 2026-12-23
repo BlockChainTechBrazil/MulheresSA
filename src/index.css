@@ -1,5 +1,54 @@
 @import "tailwindcss";
 
+@theme {
+  --color-brand-ink: #17131a;
+  --color-brand-paper: #faf8f5;
+  --color-brand-paper-2: #f3eef2;
+  --color-brand-magenta: #c2166e;
+  --color-brand-magenta-light: #e93b95;
+  --color-brand-magenta-dark: #8c0f4e;
+  --color-brand-gold: #b8902f;
+  --color-brand-gold-light: #e0be6b;
+  --font-display: "Poppins", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  font-family: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Textura sutil de "papel milimetrado" usada no pitch deck */
+.bg-grid-paper {
+  background-color: var(--color-brand-paper);
+  background-image:
+    linear-gradient(to right, rgba(23, 19, 26, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(23, 19, 26, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Card com borda em degradê magenta -> dourado, no estilo dos cards do pitch */
+.brand-card {
+  position: relative;
+  border-radius: 1rem;
+  background: white;
+}
+
+.brand-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(135deg, var(--color-brand-magenta), var(--color-brand-gold));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;
