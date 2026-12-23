@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B2Black × MulheresSA — Reunião de Fechamento</title>
+<style>
+  :root{
+    --purple:#7c3aed;
+    --pink:#ec4899;
+    --ink:#1f2430;
+    --sub:#5b6472;
+    --line:#e4e2ea;
+    --card:#ffffff;
+    --bg:#f6f5fa;
+    --note-bg:#faf8ff;
+    --note-border:#c9b8f5;
+    --good:#0f9d58;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.55;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:28px 20px 80px;}
+
+  header.top{
+    background:linear-gradient(120deg, var(--purple), var(--pink));
+    color:#fff;
+    border-radius:16px;
+    padding:28px 30px;
+    margin-bottom:22px;
+  }
+  header.top h1{margin:0 0 6px;font-size:1.7rem;}
+  header.top p.sub{margin:0 0 18px;opacity:.92;font-size:.98rem;}
+  .meta-row{display:flex;flex-wrap:wrap;gap:14px;}
+  .meta-field{flex:1;min-width:180px;}
+  .meta-field label{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;opacity:.85;margin-bottom:4px;}
+  .meta-field [contenteditable]{
+    background:rgba(255,255,255,.15);
+    border:1px solid rgba(255,255,255,.4);
+    border-radius:8px;
+    padding:8px 10px;
+    min-height:1.4em;
+    font-size:.95rem;
+  }
+  .meta-field [contenteditable]:focus{outline:2px solid #fff;background:rgba(255,255,255,.25);}
+  .meta-field [contenteditable]:empty:before{content:attr(data-placeholder);opacity:.75;}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:22px 24px;
+    margin-bottom:18px;
+    box-shadow:0 1px 3px rgba(20,10,40,.04);
+    page-break-inside:avoid;
+  }
+  .card h2{
+    margin:0 0 4px;
+    font-size:1.15rem;
+    display:flex;align-items:center;gap:9px;
+  }
+  .card h2 .n{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:26px;height:26px;border-radius:50%;
+    background:linear-gradient(120deg, var(--purple), var(--pink));
+    color:#fff;font-size:.8rem;font-weight:700;flex:none;
+  }
+  .card .lede{color:var(--sub);font-size:.93rem;margin:10px 0 14px;}
+  .subhead{
+    font-size:.85rem;text-transform:uppercase;letter-spacing:.03em;
+    color:var(--purple);margin:18px 0 8px;font-weight:700;
+  }
+  .scope-list{margin:0 0 4px;padding-left:20px;font-size:.93rem;color:var(--ink);}
+  .scope-list li{margin-bottom:6px;}
+  .scope-list strong{color:var(--ink);}
+
+  table.compare{
+    width:100%;border-collapse:collapse;margin:14px 0 16px;font-size:.9rem;
+  }
+  table.compare th, table.compare td{
+    border:1px solid var(--line);padding:9px 12px;text-align:left;
+  }
+  table.compare th{background:var(--note-bg);color:var(--purple);font-size:.8rem;text-transform:uppercase;letter-spacing:.03em;}
+  table.compare td.hl{font-weight:700;color:var(--good);}
+
+  .questions{margin:0 0 14px;padding-left:0;list-style:none;}
+  .questions li{
+    position:relative;
+    padding:6px 0 6px 22px;
+    font-size:.94rem;
+    color:var(--ink);
+  }
+  .questions li:before{
+    content:"?";
+    position:absolute;left:0;top:5px;
+    width:16px;height:16px;border-radius:50%;
+    background:var(--pink);color:#fff;font-size:.7rem;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  .note-label{
+    font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;
+    color:var(--purple);font-weight:700;margin:0 0 6px;
+  }
+  .note{
+    min-height:64px;
+    background:var(--note-bg);
+    border:1.5px dashed var(--note-border);
+    border-radius:10px;
+    padding:12px 14px;
+    font-size:.95rem;
+    white-space:pre-wrap;
+  }
+  .note:empty:before{content:attr(data-placeholder);color:#9a91b5;}
+  .note:focus{outline:none;border-style:solid;background:#fff;}
+
+  .final-note{min-height:140px;}
+
+  .bar{
+    position:fixed;bottom:0;left:0;right:0;
+    background:#fff;border-top:1px solid var(--line);
+    padding:12px 20px;display:flex;justify-content:center;align-items:center;gap:16px;
+    box-shadow:0 -2px 10px rgba(0,0,0,.06);
+    z-index:10;
+  }
+  .bar button{
+    background:linear-gradient(120deg, var(--purple), var(--pink));
+    color:#fff;border:none;border-radius:9px;
+    padding:10px 20px;font-size:.9rem;font-weight:600;cursor:pointer;
+  }
+  .bar button.secondary{
+    background:#fff;color:var(--ink);border:1px solid var(--line);
+  }
+  .save-status{font-size:.82rem;color:var(--sub);}
+
+  @media print{
+    body{background:#fff;}
+    .bar{display:none;}
+    .wrap{padding:0;max-width:100%;}
+    header.top{border-radius:0;}
+    .card{box-shadow:none;border:1px solid #ddd;}
+    .note{background:#fff;border-style:solid;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>B2Black × MulheresSA</h1>
+    <p class="sub">Reunião de fechamento — finalização do sistema para a candidatura ao Centelha (Minas Gerais)</p>
+    <div class="meta-row">
+      <div class="meta-field">
+        <label>Data da reunião</label>
+        <div contenteditable="true" data-placeholder="ex: 04/08/2026" data-key="meta-data">04/08/2026</div>
+      </div>
+      <div class="meta-field">
+        <label>Participantes</label>
+        <div contenteditable="true" data-placeholder="Flávia Ivar, ..." data-key="meta-participantes">Álex Joubert e Flávia</div>
+      </div>
+      <div class="meta-field">
+        <label>Prazo de submissão Centelha</label>
+        <div contenteditable="true" data-placeholder="a definir na reunião" data-key="meta-prazo"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2><span class="n">1</span> Escopo geral do projeto</h2>
+    <p class="lede">
+      A B2Black/MulheresSA é uma plataforma de apoio a projetos sociais femininos construída sobre blockchain:
+      cada apoio (doação) fica registrado publicamente e de forma permanente, e quem apoia recebe um certificado
+      digital (NFT) como comprovante. O objetivo é dar transparência total sobre onde o dinheiro vai e como é usado —
+      isso é justamente o diferencial que fortalece a candidatura ao Centelha.
+    </p>
+
+    <h3 class="subhead">O que já existe hoje</h3>
+    <ul class="scope-list">
+      <li><strong>Site:</strong> página inicial, apresentação da marca, listagem de projetos, seção de parceiros e prévia do Token MUSA.</li>
+      <li><strong>Carteira digital:</strong> conexão via MetaMask — é assim que a pessoa "entra" na plataforma, sem precisar de login/senha tradicional.</li>
+    </ul>
+
+    <h3 class="subhead">O que vai ser finalizado agora (parte técnica/segurança)</h3>
+    <ul class="scope-list">
+      <li><strong>Conexão real site ↔ contrato:</strong> hoje parte da interação (o botão de apoiar, os painéis) ainda mostra dado de exemplo em vez de dado real da blockchain — isso será 100% ligado.</li>
+      <li><strong>Área de administrador protegida:</strong> hoje qualquer pessoa que descobrir o link consegue entrar; vai ganhar controle de acesso.</li>
+    </ul>
+
+    <h3 class="subhead">O que vai ser construído do zero</h3>
+    <ul class="scope-list">
+      <li><strong>Contrato inteligente:</strong> reescrito do zero, já com segurança reforçada (pausa de emergência, limites, testes de cada regra) e a taxa da plataforma embutida desde o início.</li>
+      <li><strong>Token MUSA:</strong> token de recompensa com sistema de níveis (Bronze/Silver/Gold/Diamond) por engajamento.</li>
+      <li><strong>Votação da comunidade:</strong> mecanismo pra quem tem o token participar de decisões da plataforma.</li>
+      <li><strong>Organizações parceiras (ONGs):</strong> cadastro e, se necessário, verificação de outras ONGs que queiram usar a plataforma.</li>
+    </ul>
+
+    <h3 class="subhead">Meta final</h3>
+    <p class="lede" style="margin-bottom:0;">
+      Versão publicada e testada em rede de testes (sem risco de dinheiro real), 100% funcional de ponta a ponta,
+      pronta pra ser demonstrada na candidatura ao Centelha. Publicação em rede principal (mainnet, com dinheiro real)
+      é o passo seguinte, depois da validação.
+    </p>
+
+    <div class="note-label" style="margin-top:16px;">Anotações gerais</div>
+    <div class="note" contenteditable="true" data-placeholder="Observações, contexto adicional que ela trouxer..." data-key="n1">Não é doação, é Crowdfunding . mudar tudo de doação para Apoio, que vai ser para apoiar projetos de mulheres projeto de mulheres
+Concorrente https://www.catarse.com.br/
+Quem tem x token vai poder votar, no melhor projeto e tal
+Remover a parte de ongs, pode ser qualquer pessoa para criar o projeto, cpf ou cnpj no cadastro
+Pesquisar sobre a busca do cpf para validar<div>Analisar espaço da aws, para startup</div><div><br></div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">2</span> Rede blockchain: Base (Layer 2)</h2>
+    <p class="lede">
+      O contrato vai rodar numa rede <strong>Layer 2 (L2)</strong> chamada <strong>Base</strong>, em vez de publicar
+      direto na rede principal do Ethereum (a "Layer 1").
+    </p>
+
+    <h3 class="subhead">Por que não Ethereum diretamente</h3>
+    <p class="lede">
+      A rede principal do Ethereum é segura e é onde tudo se baseia, mas cada transação nela é cara — porque todo
+      computador da rede mundial precisa processar e guardar aquela transação. Num dia de movimento, uma única
+      transação simples pode custar de <strong>US$ 5 a US$ 50+</strong>. Pra uma plataforma de doação, isso
+      inviabiliza qualquer apoio pequeno: ninguém vai doar R$ 20 e pagar R$ 100 de taxa pra isso acontecer.
+    </p>
+    <p class="lede">
+      Uma <strong>Layer 2 (como a Base)</strong> resolve isso agrupando milhares de transações e enviando esse
+      "resumo" pro Ethereum de tempos em tempos, dividindo o custo entre todo mundo. O resultado: a mesma segurança
+      de fundo do Ethereum (a L2 se apoia e se confirma nele), mas cada transação custa <strong>centavos</strong> e
+      confirma muito mais rápido — essencial pra um app onde qualquer pessoa vai doar valores pequenos pelo celular.
+    </p>
+
+    <table class="compare">
+      <tbody><tr><th></th><th>Ethereum (Layer 1)</th><th>Base (Layer 2)</th></tr>
+      <tr><td>Custo por transação</td><td>US$ 5 – US$ 50+</td><td class="hl">US$ 0,001 – US$ 0,05</td></tr>
+      <tr><td>Tempo de confirmação</td><td>~15 seg a alguns minutos</td><td class="hl">1–2 segundos</td></tr>
+      <tr><td>Segurança</td><td>Máxima (rede original)</td><td class="hl">Herdada do Ethereum</td></tr>
+      <tr><td>Compra de cripto com Pix/cartão</td><td>Possível, mais fricção</td><td class="hl">Fácil (integração Coinbase)</td></tr>
+    </tbody></table>
+
+    <p class="lede">
+      Além do custo, a Base tem integração direta com a <strong>Coinbase</strong>, o que facilita a pessoa comprar a
+      criptomoeda necessária usando <strong>Pix ou cartão de crédito</strong> direto na plataforma, sem precisar já
+      ter carteira cripto configurada antes — reduz bastante a barreira de entrada pra quem nunca usou blockchain.
+    </p>
+
+    <h3 class="subhead">O que é uma stablecoin</h3>
+    <p class="lede">
+      É um tipo de criptomoeda criada pra manter o valor estável, geralmente atrelada 1 para 1 ao dólar —
+      diferente do Bitcoin ou do Ether, que sobem e descem de preço o tempo todo. A mais usada é a
+      <strong>USDC</strong>: 1 USDC vale sempre perto de US$ 1. Pra quem doa, isso significa que o valor doado hoje
+      não "perde valor" amanhã só porque o preço da criptomoeda caiu — diferente de doar em ETH, que oscila.
+      A desvantagem é que ela é emitida por uma empresa (a Circle), então não é 100% descentralizada como o Bitcoin,
+      mas isso não é um problema prático pra uma plataforma de doação.
+    </p>
+
+    <ul class="questions">
+      <li>Vamos usar essa rede mesmo, ou você prefere outra?</li>
+      <li>Vamos aceitar só a moeda nativa (ETH, que oscila de preço) ou também uma stablecoin (USDC, valor fixo em dólar)?</li>
+    </ul>
+    <div class="note-label">Anotações</div>
+    <div class="note" contenteditable="true" data-placeholder="Digite aqui..." data-key="n2"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">3</span> Token MUSA — recompensa e gamificação</h2>
+    <p class="lede">
+      É um token/NFT de recompensa que o apoiador ganha ao doar, com níveis (Bronze, Silver, Gold, Diamond) conforme
+      a quantidade de apoios. Funciona como um "selo de reconhecimento" que incentiva doações recorrentes — é
+      diferente do NFT-certificado simples que já existe hoje (esse é só o comprovante da doação).
+    </p>
+    <ul class="questions">
+      <li>Quais benefícios reais o token deve destravar (desconto com parceiros, acesso a eventos, ou só reconhecimento simbólico)?</li>
+      <li>Sistema de votação da comunidade: o que a comunidade vai poder votar? (destaque de projeto, aprovação de novos projetos, etc.)</li>
+      <li>Isso entra na primeira entrega, ou pode ficar pra logo após a submissão do Centelha?</li>
+    </ul>
+    <div class="note-label">Anotações</div>
+    <div class="note" contenteditable="true" data-placeholder="Digite aqui..." data-key="n3">Desconto com parceiros, acesso a evento de mulheres<div>-Metas/fases do projeto, comprovar essas metas, com imagens, documentos, se atingir o valor total arrecadado</div><div>Analisar sobre o valor se não conseguir atingir a meta</div><div>Sistema de votação - Analisar - </div><div><br></div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">4</span> Taxa da plataforma</h2>
+    <p class="lede">
+      Hoje o contrato não retém nenhuma taxa — 100% do valor doado vai direto pro projeto. Pra cobrir a manutenção
+      e a operação contínua da plataforma, vai existir uma taxa pequena sobre cada doação (prática comum no
+      mercado: 2,5% a 5%, bem abaixo dos 8–13% que plataformas tradicionais com cartão cobram). Essa taxa vai pra
+      uma carteira que eu controlo — é dali que cubro os custos de manter tudo no ar (hospedagem, infraestrutura,
+      manutenção do contrato) e fico com o restante, como parte da nossa parceria. Não existe cobrança adicional
+      além dessa taxa.
+    </p>
+    <ul class="questions">
+      <li>Qual % de taxa faz sentido dentro do modelo de negócio de vocês, sem pesar muito pra quem doa?</li>
+      <li>A taxa é cobrada na hora da doação, ou no momento em que a organização saca o valor?</li>
+    </ul>
+    <div class="note-label">Anotações</div>
+    <div class="note" contenteditable="true" data-placeholder="Digite aqui..." data-key="n4"><div>Analisar</div>5% projetos <div>10% patrocínio e venda de tokens - apoiando projetos e % para a empresa</div><div><br></div><div>Adicionar patrocinio para banner para propaganda<br><div><br><div>Na hora do saque é que desconta a taxa</div></div></div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">5</span> Organizações parceiras (ONGs)</h2>
+    <p class="lede">
+      Preciso decidir se a plataforma vai permitir que outras ONGs se cadastrem e criem projetos próprios (o que
+      exige um processo de verificação de cada organização), ou se só a MulheresSA/B2Black cria e gerencia todos
+      os projetos, com outras ONGs entrando apenas como beneficiárias.
+    </p>
+    <ul class="questions">
+      <li>Vocês já têm outras ONGs parceiras interessadas em cadastrar projetos próprios?</li>
+      <li>Se sim, precisa de verificação (CNPJ, documentos) antes de aprovar cada uma?</li>
+    </ul>
+    <div class="note-label">Anotações</div>
+    <div class="note" contenteditable="true" data-placeholder="Digite aqui..." data-key="n5">Remover ongs, qualquer pessoa pode cadastrar seu projeto, CPF ou CNPJ</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">6</span> Publicação e custo de manter a plataforma no ar</h2>
+    <p class="lede">
+      O site fica hospedado no <strong>Firebase</strong>, no plano gratuito (Spark): inclui hospedagem com
+      certificado SSL, até 10 GB de armazenamento e 360 MB de transferência por dia — o que cobre bem o início da
+      operação e a demo do Centelha. Se a plataforma crescer muito (bastante tráfego, ou funcionalidades de
+      backend mais pesadas, como funções/banco de dados pro admin), pode ser necessário migrar pro plano pago
+      (cobrança por uso, cresce junto com o uso real). Além disso, pra ler dados da blockchain o site depende de
+      um provedor de acesso à rede (RPC — ex: Alchemy, Infura, ou o próprio nó público da Base), que também tem
+      uma cota gratuita generosa, com plano pago só se o volume de requisições crescer bastante.
+    </p>
+    <p class="lede">
+      Esses custos, se um dia existirem, saem da minha parte dentro da taxa da plataforma — não é uma cobrança
+      adicional pra vocês.
+    </p>
+    <ul class="questions">
+      <li>Vocês querem um domínio próprio (ex: b2black.com.br, custo de registro à parte, algo em torno de R$ 40–60/ano) ou o endereço gratuito do Firebase já resolve por enquanto?</li>
+      <li>Tem alguma expectativa de volume de acesso pro lançamento? Ajuda a confirmar se o plano gratuito aguenta tranquilo.</li>
+    </ul>
+    <div class="note-label">Anotações</div>
+    <div class="note" contenteditable="true" data-placeholder="Digite aqui..." data-key="n6"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">7</span> Cronograma</h2>
+    <p class="lede">
+      Ainda não temos a data-limite de submissão do Centelha definida — isso define quanto dá pra entregar com
+      qualidade antes do prazo, e o que pode ficar pra depois da submissão dentro da mesma parceria.
+    </p>
+    <ul class="questions">
+      <li>Qual a data-limite de submissão?</li>
+      <li>O que é obrigatório pra demo (funcionando em rede de testes) e o que pode ficar pra depois?</li>
+    </ul>
+    <div class="note-label">Anotações</div>
+    <div class="note" contenteditable="true" data-placeholder="Digite aqui..." data-key="n7"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">8</span> Resumo e próximos passos</h2>
+    <p class="lede">Decisões fechadas na reunião e o que fica de tarefa pra cada lado.</p>
+    <div class="note-label">Resumo final</div>
+    <div class="note final-note" contenteditable="true" data-placeholder="Ex: taxa fechada em X%, prazo Y, próxima conversa em Z..." data-key="n8"></div>
+  </div>
+
+</div>
+
+<div class="bar">
+  <button class="secondary" id="linkBtn">📎 Vinculado: reuniao-b2black-flavia.html</button>
+  <button class="secondary" id="downloadBtn">⬇️ Baixar cópia</button>
+  <button class="secondary" id="printBtn">🖨️ Exportar PDF</button>
+  <span class="save-status" id="saveStatus">Salvo no arquivo às 17:33:19</span>
+</div>
+
+<script>
+  const STORAGE_KEY = 'b2black-reuniao-flavia-v1';
+  const fields = document.querySelectorAll('[data-key]');
+  const statusEl = document.getElementById('saveStatus');
+  let fileHandle = null;
+  const hasFS = 'showSaveFilePicker' in window;
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return;
+      const data = JSON.parse(raw);
+      fields.forEach(el=>{
+        const k = el.getAttribute('data-key');
+        if(data[k] !== undefined) el.innerText = data[k];
+      });
+    }catch(e){ /* ignore */ }
+  }
+
+  function currentHTML(){
+    return '<!doctype html>\n' + document.documentElement.outerHTML;
+  }
+
+  async function writeToLinkedFile(){
+    if(!fileHandle) return;
+    try{
+      const writable = await fileHandle.createWritable();
+      await writable.write(currentHTML());
+      await writable.close();
+    }catch(e){
+      statusEl.textContent = 'Erro ao salvar no arquivo — use "Baixar cópia"';
+    }
+  }
+
+  async function saveState(){
+    const data = {};
+    fields.forEach(el=>{
+      data[el.getAttribute('data-key')] = el.innerText;
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+
+    if(fileHandle){
+      await writeToLinkedFile();
+      statusEl.textContent = 'Salvo no arquivo às ' + new Date().toLocaleTimeString('pt-BR');
+    } else {
+      statusEl.textContent = 'Salvo no navegador às ' + new Date().toLocaleTimeString('pt-BR');
+    }
+  }
+
+  let saveTimer;
+  fields.forEach(el=>{
+    el.addEventListener('input', ()=>{
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveState, 600);
+    });
+  });
+
+  document.getElementById('printBtn').addEventListener('click', ()=>window.print());
+
+  document.getElementById('downloadBtn').addEventListener('click', ()=>{
+    const blob = new Blob([currentHTML()], {type:'text/html'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'reuniao-b2black-flavia.html';
+    a.click();
+    URL.revokeObjectURL(url);
+    statusEl.textContent = 'Cópia baixada às ' + new Date().toLocaleTimeString('pt-BR');
+  });
+
+  const linkBtn = document.getElementById('linkBtn');
+  if(!hasFS){
+    linkBtn.disabled = true;
+    linkBtn.title = 'Navegador não suporta salvar direto em arquivo — use "Baixar cópia"';
+    linkBtn.style.opacity = '.5';
+  } else {
+    linkBtn.addEventListener('click', async ()=>{
+      try{
+        fileHandle = await window.showSaveFilePicker({
+          suggestedName: 'reuniao-b2black-flavia.html',
+          types: [{ description: 'Página HTML', accept: { 'text/html': ['.html'] } }]
+        });
+        await writeToLinkedFile();
+        linkBtn.textContent = '📎 Vinculado: ' + fileHandle.name;
+        statusEl.textContent = 'Vinculado — cada edição salva direto no arquivo';
+      }catch(e){
+        // usuário cancelou o seletor de arquivo
+      }
+    });
+  }
+
+  loadState();
+</script>
+
+
+
+</body></html>
